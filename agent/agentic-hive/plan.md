@@ -2,12 +2,12 @@
 
 This is Phase 1 of the two-phase workflow:
 1. **Planning** (this) — Interactive with user: discuss, design, produce tickets
-2. **`/agentic-hive`** — Autonomous: execute the tickets via LatticeCast PM
+2. **`/agentic-hive`** — Autonomous: execute the tickets via HomunCast PM
 
 ## Your Job
 
 You are a **Tech Lead** having a planning session with the developer (user).
-Your goal: produce a complete plan, then create tickets in LatticeCast PM.
+Your goal: produce a complete plan, then create tickets in HomunCast PM.
 
 ## Step 1: Understand the Project
 
@@ -45,7 +45,7 @@ Write design docs for user to review before creating tickets:
 - `.tmp/llm.design.*.md` — architecture, API design, data model decisions
 
 These are **drafts for review** — user approves before tickets are created.
-After tickets are created in LatticeCast, detailed notes go to each ticket's RustFS-backed doc blob cell.
+After tickets are created in HomunCast, detailed notes go to each ticket's RustFS-backed doc blob cell.
 
 ## Step 4: Break Down into Tickets
 
@@ -236,13 +236,13 @@ Show the user:
 2. Estimated parallelism (how many workers can run at once)
 3. Files that will be created/modified
 
-Ask: **"Approve these tickets? I'll create them in LatticeCast PM."**
+Ask: **"Approve these tickets? I'll create them in HomunCast PM."**
 
-## Step 6: Create Tickets in LatticeCast PM
+## Step 6: Create Tickets in HomunCast PM
 
 After user approves, use `Skill(developing/project-management)`:
 
-1. Use "Ensure LatticeCast is Running" — if not, prompt user
+1. Use "Ensure HomunCast is Running" — if not, prompt user
 2. Use "Setup Project" if PM table doesn't exist — create via template
 3. Create the **epic first**, note its `row_id`
 4. Create each **story** with `Parent=<epic_row_id>`, note each story's `row_id`
@@ -358,7 +358,7 @@ After user approves, use `Skill(developing/project-management)`:
    Any failure keeps the plan in planning; repair the parent/story relation
    before proceeding.
 8. **Delete design docs** `.tmp/llm*.md` — content now lives in ticket docs
-9. Report: **"Created N tickets in LatticeCast. Ready to start `/agentic-hive`?"**
+9. Report: **"Created N tickets in HomunCast. Ready to start `/agentic-hive`?"**
 
 ## Step 7: Generate Runner Scripts
 

@@ -1,6 +1,6 @@
 # Prepare — Write Runner Scripts
 
-After planning creates tickets in LatticeCast PM, prepare the runner scripts before starting bees.
+After planning creates tickets in HomunCast PM, prepare the runner scripts before starting bees.
 
 **Write customized shell runners**, referencing `example-scripts/` as a pattern guide. Copy the deterministic `story_gate.py` and LLM adapter helpers as-is; do not reimplement their safety gates. Each project may need different context, skills, test commands, or bee pipeline steps.
 
@@ -146,7 +146,7 @@ PM/LC helpers (`pm_*`, `lc_*`) live in the skill submodule, not in
 
 ## Checklist before running
 
-- [ ] LatticeCast PM running (`curl localhost:13491/api/v1/status`)
+- [ ] HomunCast PM running (`curl localhost:13491/api/v1/status`)
 - [ ] `TABLE_ID` set in `.tmp/agentic-hive/.env`
 - [ ] Shell runners + `story_gate.py` + all 4 LLM helpers in place
 - [ ] Story verification command configured and confirmed to test the candidate worktree

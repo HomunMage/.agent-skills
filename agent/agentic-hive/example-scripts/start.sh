@@ -25,11 +25,11 @@ if [ "$NUM_WORKERS" != 1 ]; then
 fi
 SESSION="$(basename "$PROJECT_DIR")"
 
-# Validate LatticeCast PM is running
+# Validate HomunCast PM is running
 if ! curl -s "${LC_API%/api/v1}/status" 2>/dev/null | grep -q '"ok"'; then
-  echo "ERROR: LatticeCast PM is not running."
-  echo "Start it: cd <LatticeCast-repo> && docker compose up -d backend frontend"
-  echo "Or clone: git clone https://github.com/LatticeMage/LatticeCast.git"
+  echo "ERROR: HomunCast PM is not running."
+  echo "Start it: cd <HomunCast-repo> && docker compose up -d backend frontend"
+  echo "Or clone: git clone https://github.com/HomunMage/HomunCast.git"
   exit 1
 fi
 

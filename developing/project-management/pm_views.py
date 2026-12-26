@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Seed a PM table and manage views, the way the web client does.
 
-LatticeCast has no view or template routes. A template is a table created with
+HomunCast has no view or template routes. A template is a table created with
 its columns; a view is a row of the workspace's `_config` table:
 
     type 'view'         data {table_id, name, type, config}   row_id is the view_id

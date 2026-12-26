@@ -11,7 +11,7 @@ Explore a codebase and produce `.tmp/llm*.md` docs so future Claude sessions (an
 
 ## Process
 
-### 1. Register Project in LatticeCast PM
+### 1. Register Project in HomunCast PM
 
 Use `Skill(developing/project-management)` — "Setup Project" section.
 

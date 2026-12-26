@@ -74,7 +74,7 @@ goal and can start one or more agentic hives.
 
 ```bash
 SWARM="google-oauth"
-GOAL="Add Google OAuth login with PKCE to LatticeCast"
+GOAL="Add Google OAuth login with PKCE to HomunCast"
 AGENT_CLI="claude"  # or another compatible interactive agent CLI
 SWARM_PROMPT=$(cat <<EOF
 SWARM: ${SWARM}

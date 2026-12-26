@@ -53,7 +53,7 @@ On startup, queen auto-recovers orphaned tickets:
 
 ## Track Progress
 
-Open LatticeCast PM board in browser:
+Open HomunCast PM board in browser:
 ```
 http://localhost:13491/<workspace>/<table>
 ```

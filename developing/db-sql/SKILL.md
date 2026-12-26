@@ -30,7 +30,7 @@ private  — internal system data (migrations, cache, SSO sessions, blob queue)
 | `app` | General API (`app_user`), runs under RLS | public: CRUD (RLS), auth: SELECT, gdpr: SELECT/UPDATE |
 | `mgr` | Login/admin (`mgr_user`), BYPASSRLS, DML only | public/auth/gdpr/private: DML, no DDL |
 
-LatticeCast's real roles are `dba`, `mgr`, `app` (see `migration/V1__init.sql`).
+HomunCast's real roles are `dba`, `mgr`, `app` (see `migration/V1__init.sql`).
 `safe_example.sql` uses a generic `login_mgr` role only to illustrate least privilege.
 
 ### Creating roles (step by step)

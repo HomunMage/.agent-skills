@@ -1,6 +1,6 @@
 ---
 name: agent/seo-bot
-description: Cross-product SEO article generator. Reads 3 CSVs (TA × promotion × product), loops the full Cartesian product, and spawns one fresh `claude -p` worker per article. Saves to LatticeCast articles table via lc_api.sh.
+description: Cross-product SEO article generator. Reads 3 CSVs (TA × promotion × product), loops the full Cartesian product, and spawns one fresh `claude -p` worker per article. Saves to HomunCast articles table via lc_api.sh.
 argument-hint: run | status
 version: 0.3.3
 ---
@@ -106,10 +106,10 @@ off — already-uploaded titles are skipped via `lc_row_list`.
 ## Composition
 
 Sources `lc_api.sh` from `developing/project-management` (the bundled thin
-LatticeCast HTTP wrapper). Project `.env` provides `SKILLS_DIR`, `LC_API`,
+HomunCast HTTP wrapper). Project `.env` provides `SKILLS_DIR`, `LC_API`,
 `LC_USER`, `LC_PASS`, and table/column IDs. The bot logs in and derives
 `LC_AUTH_HEADER` at runtime. The bot itself contains no
-LatticeCast-specific code beyond the `lc_*` function calls.
+HomunCast-specific code beyond the `lc_*` function calls.
 
 ## When to use this skill
 

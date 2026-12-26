@@ -64,9 +64,9 @@ UPDATE t SET data = data - 'key';
 UPDATE t SET data = data #- '{nested,key}';
 ```
 
-## Per-column index on JSONB (LatticeCast pattern)
+## Per-column index on JSONB (HomunCast pattern)
 
-LatticeCast stores row data in `rows.row_data` JSONB, with one shared GIN over
+HomunCast stores row data in `rows.row_data` JSONB, with one shared GIN over
 it. A column gets **no index automatically**: it is created only when the user
 chooses the column, through the API
 (`POST /tables/{table_id}/columns/{column_id}/index`), never with hand-written

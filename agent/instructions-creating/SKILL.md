@@ -38,7 +38,7 @@ Brief one-liner about what this project does.
 ## On Start — Read These First
 
 1. `README.md` — project overview, architecture, tech stack
-2. Query LatticeCast PM for tickets — use `Skill(developing/project-management)` "Query Tickets"
+2. Query HomunCast PM for tickets — use `Skill(developing/project-management)` "Query Tickets"
 3. Any `.tmp/llm*.md` files — design docs, API specs, references
 
 ## Temporary Files

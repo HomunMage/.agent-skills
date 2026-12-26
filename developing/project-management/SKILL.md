@@ -1,12 +1,12 @@
 ---
 name: developing/project-management
-description: LatticeCast PM integration — ticket status updates, project setup, pre-flight checks. Internal library used by developing/programming, agent/agentic-hive, and developing/onboarding.
+description: HomunCast PM integration — ticket status updates, project setup, pre-flight checks. Internal library used by developing/programming, agent/agentic-hive, and developing/onboarding.
 user-invocable: false
 allowed-tools: Bash, Read
 version: 0.15.2
 ---
 
-# LatticeCast Project Management
+# HomunCast Project Management
 
 > `pm_tool.sh` is the PM domain layer over the bundled `lc_api.sh` HTTP
 > wrapper. The PM-specific helpers
@@ -22,8 +22,8 @@ version: 0.15.2
 
 Internal skill providing PM operations. Other skills compose via `Skill(developing/project-management)`.
 
-For a non-PM consumer that only needs LatticeCast HTTP routes, source this
-skill's bundled `lc_api.sh`. Do not depend on a separate lattice-cast skill.
+For a non-PM consumer that only needs HomunCast HTTP routes, source this
+skill's bundled `lc_api.sh`. Do not depend on a separate homun-cast skill.
 
 The project `.env` is the source of connection settings. `LC_API` is the API
 base (for example `http://localhost:13491/api/v1` or a deployed `/api/v1` URL);
@@ -67,17 +67,17 @@ fields (URL paths, member lookup) resolve in this order:
 2. **user_name** — `lattice`, `homun-lang-002` (case-insensitive, regex `^[a-z0-9][a-z0-9_-]{2,31}$`)
 3. **email** — `user@example.com` (case-insensitive)
 
-## How to Build on LatticeCast
+## How to Build on HomunCast
 
 The server holds primitives only: tables, columns, rows, blobs, indexes and
-LatticeQL. Domain features (views, templates, boards) belong to the client; the
+HomunQL. Domain features (views, templates, boards) belong to the client; the
 web frontend is a sample of building them.
 
 ### Column types: follow the web frontend
 
 A column's `type` is how it is stored (`text`, `int`, `double`, `strings`,
 `blob`). How it is read goes in `options`, which the server stores as sent and
-never checks. **Use exactly these, so the LatticeCast web frontend opens the
+never checks. **Use exactly these, so the HomunCast web frontend opens the
 table correctly**; it shows an unknown `display` as the plain storage type.
 
 | Reading | `type` | `options` | Cell value |
@@ -123,12 +123,12 @@ zone name (`Asia/Taipei`) rather than a fixed `+8`.
 
 ### Indexes and views
 
-- **Index**: LatticeCast never adds a column index automatically. The user
+- **Index**: HomunCast never adds a column index automatically. The user
   decides which columns get one; do not create one without their choice. One
   column at a time: `POST`/`DELETE /tables/{table_id}/columns/{column_id}/index`,
   list with `GET /tables/{table_id}/indexes`. `text` and `int` get btree,
   `strings` GIN; `double` and `blob` cannot be indexed. Do not promise a
-  speed-up: LatticeQL and the grid's row query do not use these indexes yet, and
+  speed-up: HomunQL and the grid's row query do not use these indexes yet, and
   creating or dropping one blocks writes to the shared rows table while it runs.
 - **Views**: rows of the workspace's `_config` table (see
   [endpoints.md](endpoints.md) and `pm_views.py`).
@@ -137,7 +137,7 @@ zone name (`Asia/Taipei`) rather than a fixed `+8`.
   `table((t)->{"status" in t.columns}) | filter((r)->{r.status == "todo"})`, or
   `table()` for every table. Rows come back whole; `table_id` tells them apart.
   Columns match by name; naming one that no table of a bare `table()` has is an
-  error, so prefer the condition. Needs LatticeCast 0.96.0.
+  error, so prefer the condition. Needs HomunCast 0.96.0.
 - **No hidden limits**: row lists return everything unless you pass a limit.
 
 ## Current Data Contract

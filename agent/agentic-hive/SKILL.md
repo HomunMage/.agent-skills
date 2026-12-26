@@ -1,6 +1,6 @@
 ---
 name: agent/agentic-hive
-description: Start the autonomous multi-agent dev loop — a queen + bees in tmux solving tickets from LatticeCast PM
+description: Start the autonomous multi-agent dev loop — a queen + bees in tmux solving tickets from HomunCast PM
 argument-hint: plan | running | status
 version: 0.41.2
 ---
@@ -15,7 +15,7 @@ Finish, verify, and merge each story into `main` before starting another story.
 ```
 1. User calls /agentic-hive plan
 2. Planning: discuss design → write .tmp/llm.design.*.md for review
-3. User approves → create tickets in LatticeCast PM
+3. User approves → create tickets in HomunCast PM
 5. User approve start bees
 6. Bees: query PM → pick todo ticket → worktree branch → implement → update status → merge
 ```
@@ -52,7 +52,7 @@ Recovery from a TIMEOUT: see "Recovery rule" below.
 
 ## Prerequisites
 
-- **LatticeCast PM running** — `http://localhost:13491/api/v1/status` must respond
+- **HomunCast PM running** — `http://localhost:13491/api/v1/status` must respond
 - See `Skill(developing/project-management)` for setup (git clone + docker compose up)
 - `README.md` — project overview
 
@@ -93,14 +93,14 @@ accepted for compatibility; new integrations retain branches as Git evidence.
 ### On Start — Read These First
 
 1. `README.md` and Compose — project overview, architecture, runtime topology
-2. **Query LatticeCast PM** — use `Skill(developing/project-management)` "Query Tickets" for current status
+2. **Query HomunCast PM** — use `Skill(developing/project-management)` "Query Tickets" for current status
 3. Any `.tmp/llm*.md` files and the parent story/issue docs — design docs, API specs, decisions, and work logs
 4. **Load `Skill(developing/programming)`** + **`Skill(developing/project-management)`**
 5. Trace the source path named by the issue before editing; a symptom alone is not a root cause.
 
 ### Step 1: Identify Parent Story Branch
 
-Before creating a worktree, look up the issue's parent story in LatticeCast PM:
+Before creating a worktree, look up the issue's parent story in HomunCast PM:
 
 ```bash
 # Get the issue row to find parent story row_id
@@ -132,7 +132,7 @@ starts until this story has actually landed in `main`. `num_workers` remains
 accepted for older wrappers but is normalized to 1.
 
 ### Step 3: Pick Ticket → Read Ticket → Read Story → Then Claim
-- Query LatticeCast PM for `todo` issues (type=task or type=bug).
+- Query HomunCast PM for `todo` issues (type=task or type=bug).
 - **READ THE COMPLETE ISSUE DOC FIRST** via
   `pm_read_doc <issue_row_id>` (the PM template's default doc blob).
   - Title is just a short summary — the documents are the specification.
@@ -344,7 +344,7 @@ non-zero → ERR trap flips the row to `debugging` → queen stops dispatching.
 
 | Phase | Doc | What |
 |-------|-----|------|
-| **Plan** | [plan.md](plan.md) | Discuss design → create tickets in LatticeCast PM |
+| **Plan** | [plan.md](plan.md) | Discuss design → create tickets in HomunCast PM |
 | **Prepare** | [prepare.md](prepare.md) | Write project's `.tmp/agentic-hive/.env` + scripts that source the skill |
 | **Run** | [running.md](running.md) | `bash run.sh`, `tmux attach`, `stop.sh`, recovery |
 | **Monitor** | [monitor.md](monitor.md) | Required supervising-agent monitoring; select a provider delivery method |
@@ -363,7 +363,7 @@ the conversation and prove the first scheduled report arrives.
   `pm_doc_column.py` resolver; keep `SKILLS_DIR` pointing to the populated skill
   root, including when runners are copied into `.tmp/agentic-hive/`.
 - `Skill(developing/programming)` — test/format/lint workflow.
-- LatticeCast PM — ticket tracking, doc storage (RustFS-backed blob cells).
+- HomunCast PM — ticket tracking, doc storage (RustFS-backed blob cells).
 
 ## Composition pattern
 

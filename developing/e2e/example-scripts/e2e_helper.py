@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 class E2E:
     def __init__(
         self,
-        url: str = "http://lattice-cast:13491",
+        url: str = "http://homun-cast:13491",
         dsn: str | None = None,
     ):
         self.url = url.rstrip("/")
