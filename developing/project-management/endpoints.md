@@ -1,8 +1,8 @@
 # PM HTTP Contract
 
 Use `pm_tool.sh` for PM work. This file is the small route reference for a
-consumer that must use `lc_api.sh` directly. Load the project's `.env`; its
-`LC_API` includes `/api/v1`, and `pm_login` creates `LC_AUTH_HEADER`.
+consumer that must use `hc_api.sh` directly. Load the project's `.env`; its
+`HC_API` includes `/api/v1`, and `pm_login` creates `HC_AUTH_HEADER`.
 
 ```bash
 set -a; source .env; set +a
@@ -25,13 +25,13 @@ pm_login
 | Need | Route / helper |
 |---|---|
 | Login | `POST /login/password` / `pm_login` |
-| Read schema | `GET /tables/{table_id}` / `lc_table_get` |
-| Create/read/update row | `/tables/{table_id}/rows` / `lc_row_*` |
-| Column order and options | `PATCH /tables/{table_id}/config` / `lc_table_config` |
-| List column indexes | `GET /tables/{table_id}/indexes` / `lc_index_list` |
-| Add/drop a column index (user's choice only) | `POST`/`DELETE /tables/{table_id}/columns/{column_id}/index` / `lc_index_create`, `lc_index_delete` |
-| Read/write selected text blob | `/rows/{row_id}/blob/{column_id}` / `lc_blob_doc_*` |
-| Upload/download/delete selected binary blob | `/rows/{row_id}/blob/{column_id}` / `lc_blob_*` |
+| Read schema | `GET /tables/{table_id}` / `hc_table_get` |
+| Create/read/update row | `/tables/{table_id}/rows` / `hc_row_*` |
+| Column order and options | `PATCH /tables/{table_id}/config` / `hc_table_config` |
+| List column indexes | `GET /tables/{table_id}/indexes` / `hc_index_list` |
+| Add/drop a column index (user's choice only) | `POST`/`DELETE /tables/{table_id}/columns/{column_id}/index` / `hc_index_create`, `hc_index_delete` |
+| Read/write selected text blob | `/rows/{row_id}/blob/{column_id}` / `hc_blob_doc_*` |
+| Upload/download/delete selected binary blob | `/rows/{row_id}/blob/{column_id}` / `hc_blob_*` |
 | PM ticket document | `pm_read_doc`, `pm_write_doc`, `pm_append_doc` |
 
 There are no `/rows/{row_id}/doc` or `/blob/{column_id}/doc` compatibility
@@ -40,8 +40,8 @@ document column (`type=blob, options.kind=text`): `Doc` on older tables, else th
 sole text blob (`Description` in the PM template). Missing/ambiguous candidates fail; legacy `kind=doc` and stale
 `_doc_col` caches are not used. All reads/writes use the addressed blob route.
 
-`lc_blob_upload TID ROW_ID COLUMN_ID FILE [CONTENT_TYPE]` optionally sets the
-multipart file MIME type. `lc_blob_doc_write` delegates with `text/markdown`.
+`hc_blob_upload TID ROW_ID COLUMN_ID FILE [CONTENT_TYPE]` optionally sets the
+multipart file MIME type. `hc_blob_doc_write` delegates with `text/markdown`.
 
 ## PM conventions
 
@@ -54,12 +54,7 @@ multipart file MIME type. `lc_blob_doc_write` delegates with `text/markdown`.
 - Current statuses: `todo → in_progress → testing → review → merged`, with
   `debugging → testing` as the recovery loop.
 
-## Template setup route
+## Creating tables
 
-`lc_table_create_from_template <table_name> <workspace_id>` creates the PM table
-with `POST /tables` and its columns, then writes the Sprint Board and Roadmap
-views into the workspace's `_config` table (see `pm_views.py`). The server has no
-template or view routes. The call returns the assigned numeric `table_id`, which
-every later table-scoped path must use.
-
-The caller must have write access to the target workspace.
+Do not create tables through the API; there is no helper for it. Click in the
+web frontend with Playwright (see "Creating tables" in [SKILL.md](SKILL.md)).

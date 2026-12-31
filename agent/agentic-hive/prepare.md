@@ -61,7 +61,7 @@ provider-neutral.
 Write `.tmp/agentic-hive/.env` from `.env.example`:
 
 ```bash
-LC_API=http://localhost:13491/api/v1
+HC_API=http://localhost:13491/api/v1
 PM_USER=lattice
 PM_PASS=
 TABLE_ID=pm
@@ -82,7 +82,7 @@ MONITOR_CODEX_SESSION_ID=
 # DEEPSEEK_API_KEY is injected by the runner/secret store; never write it here.
 ```
 
-That's it. The helpers (`pm_*`, `lc_*`) are sourced from the skill,
+That's it. The helpers (`pm_*`, `hc_*`) are sourced from the skill,
 not duplicated per project:
 
 ```bash
@@ -91,7 +91,7 @@ set -a
 source "${SCRIPT_DIR}/.env"
 set +a
 source "${SKILLS_DIR}/developing/project-management/pm_tool.sh"
-# pm_tool.sh auto-sources its bundled lc_api.sh
+# pm_tool.sh auto-sources its bundled hc_api.sh
 ```
 
 The story gate requires a nonempty verification command and runs it from a
@@ -126,7 +126,7 @@ When writing scripts, tailor these to the specific project:
 
 ```
 .tmp/agentic-hive/
-├── .env                    ← per-project: LC_API, WORKSPACE_ID, TABLE_ID, …
+├── .env                    ← per-project: HC_API, WORKSPACE_ID, TABLE_ID, …
 ├── .env.example            ← template for the local .env
 ├── run.sh                  ← bash run.sh — calls start.sh
 ├── start.sh                ← tmux session setup
@@ -141,7 +141,7 @@ When writing scripts, tailor these to the specific project:
 └── monitor-cron.sh         ← optional cron → Codex resume bridge
 ```
 
-PM/LC helpers (`pm_*`, `lc_*`) live in the skill submodule, not in
+PM/HC helpers (`pm_*`, `hc_*`) live in the skill submodule, not in
 `.tmp/agentic-hive/`. Scripts source them from `${SKILLS_DIR}`.
 
 ## Checklist before running

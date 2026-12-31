@@ -243,7 +243,7 @@ Ask: **"Approve these tickets? I'll create them in HomunCast PM."**
 After user approves, use `Skill(developing/project-management)`:
 
 1. Use "Ensure HomunCast is Running" — if not, prompt user
-2. Use "Setup Project" if PM table doesn't exist — create via template
+2. Use "Setup Project" if PM table doesn't exist — create it with Playwright by clicking in the web frontend, never through the API
 3. Create the **epic first**, note its `row_id`
 4. Create each **story** with `Parent=<epic_row_id>`, note each story's `row_id`
 5. Create each **issue** with `Parent=<story_row_id>` — never parent directly to epic

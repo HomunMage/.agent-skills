@@ -45,19 +45,19 @@ CYCLE=0
 PM_USER="${PM_USER:-claude}"
 PM_PASS="${PM_PASS:-}"
 
-PM_URL="${LC_API%/api/v1}"
+PM_URL="${HC_API%/api/v1}"
 TABLE_ID="${TABLE_ID:?Set TABLE_ID}"
-if [ -z "${LC_AUTH_HEADER:-}" ]; then
+if [ -z "${HC_AUTH_HEADER:-}" ]; then
     PM_TOKEN=$(python3 -c 'import json,sys; print(json.dumps(dict(zip(("user_name", "password"), sys.argv[1:]))))' "$PM_USER" "$PM_PASS" | \
       curl -fsS -X POST "${PM_URL}/api/v1/login/password" \
       -H "Content-Type: application/json" \
       --data-binary @- \
       | python3 -c "import sys,json; print(json.load(sys.stdin).get('access_token',''))") || exit 1
   [ -n "${PM_TOKEN}" ] || { echo "PM login failed"; exit 1; }
-  export LC_AUTH_HEADER="Authorization: Bearer ${PM_TOKEN}"
+  export HC_AUTH_HEADER="Authorization: Bearer ${PM_TOKEN}"
 fi
-AUTH="${LC_AUTH_HEADER}"
-export LC_AUTH_HEADER
+AUTH="${HC_AUTH_HEADER}"
+export HC_AUTH_HEADER
 
 [ -n "${HIVE_STORY_VERIFY_CMD:-${HIVE_VERIFY_CMD:-}}" ] || {
   echo "Set HIVE_STORY_VERIFY_CMD or HIVE_VERIFY_CMD before starting the queen"
@@ -243,7 +243,7 @@ active = '${ROW_IDS}'.split()
 working = []
 for rn in active:
     request = urllib.request.Request('${PM_URL}/api/v1/tables/${TABLE_ID}/rows/' + rn,
-        headers={'Authorization': os.environ['LC_AUTH_HEADER'].removeprefix('Authorization: ')})
+        headers={'Authorization': os.environ['HC_AUTH_HEADER'].removeprefix('Authorization: ')})
     with urllib.request.urlopen(request, timeout=15) as response:
         r = json.load(response)
     s = r['row_data'].get('${SID}', '')

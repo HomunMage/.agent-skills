@@ -1,23 +1,23 @@
 ---
 name: agent/seo-bot
-description: Cross-product SEO article generator. Reads 3 CSVs (TA × promotion × product), loops the full Cartesian product, and spawns one fresh `claude -p` worker per article. Saves to HomunCast articles table via lc_api.sh.
+description: Cross-product SEO article generator. Reads 3 CSVs (TA × promotion × product), loops the full Cartesian product, and spawns one fresh `claude -p` worker per article. Saves to HomunCast articles table via hc_api.sh.
 argument-hint: run | status
-version: 0.3.3
+version: 0.4.0
 ---
 
 # seo-bot — Cross-Product Article Generator
 
 Spawns N×M×K fresh `claude -p` workers, one per (TA × promo × product)
 combo. Each worker writes one article in isolation; the orchestrator
-just loops + uploads via `lc_api.sh`.
+just loops + uploads via `hc_api.sh`.
 
 ## Architecture (same shape as `agentic-hive`)
 
 ```
 Project root (e.g. seo-system/)
-├── .env                   # LC_API, LC_USER, LC_PASS, ARTICLES_TABLE_ID, …
+├── .env                   # HC_API, HC_USER, HC_PASS, ARTICLES_TABLE_ID, …
 ├── .env.example           # config template
-├── .agent-skills/         # contains developing/project-management/lc_api.sh
+├── .agent-skills/         # contains developing/project-management/hc_api.sh
 └── seo-bot/
     ├── run.sh             # entry point (sources .env, calls orch)
     ├── orchestrator.sh    # pure shell — reads CSVs, loops product
@@ -33,9 +33,9 @@ Project root (e.g. seo-system/)
 
 | Var | Purpose |
 |---|---|
-| `LC_API` | Base URL, e.g. `http://localhost:13491/api/v1` |
-| `LC_USER` | Login user_name for `/login/password` |
-| `LC_PASS` | Login password for `/login/password` |
+| `HC_API` | Base URL, e.g. `http://localhost:13491/api/v1` |
+| `HC_USER` | Login user_name for `/login/password` |
+| `HC_PASS` | Login password for `/login/password` |
 | `ARTICLES_TABLE_ID` | Table ID for the articles table |
 | `TITLE_COLUMN_ID` | Column ID for the title field in articles |
 | `ARTICLE_BLOB_COLUMN_ID` | Column ID for the article's `blob` cell |
@@ -47,7 +47,7 @@ Project root (e.g. seo-system/)
 2. **Orchestrator (rule-based, no LLM):**
    - Parse `audiences.csv`, `promotions.csv`, `products.csv` (header row + `title,description`)
    - Build cross product (3 × 4 × 2 = 24 typically; generic for any size)
-   - Query existing rows via `lc_row_list` on `ARTICLES_TABLE_ID`
+   - Query existing rows via `hc_row_list` on `ARTICLES_TABLE_ID`
    - Skip combos already covered (idempotent — safe to rerun)
    - For each missing combo, exec `worker.sh` with the 3 (title, desc) pairs
    - Sleep 1s between workers (rate-limit per CLAUDE.md)
@@ -55,9 +55,9 @@ Project root (e.g. seo-system/)
    - Compose a prompt embedding the three contexts
    - `timeout 120 claude -p --dangerously-skip-permissions "<prompt>"`
    - Worker writes ONE markdown file to `~/.tmp/article-<title>.md`
-   - Bash creates row via `lc_row_create` then uploads via `lc_blob_upload`
+   - Bash creates row via `hc_row_create` then uploads via `hc_blob_upload`
    - **No LLM in the upload path** — bash handles it deterministically
-4. Orchestrator logs in, derives `LC_AUTH_HEADER` at runtime, and emits
+4. Orchestrator logs in, derives `HC_AUTH_HEADER` at runtime, and emits
    `ALL_DONE` when count reached; otherwise exits non-zero
 
 Each worker is a fresh process — **no shared context** between articles.
@@ -91,7 +91,7 @@ update orchestrator's `contains` skip-check.
 - **First line is `# <title>`.**
 - **No filler / no echoing the prompt.**
 - **Don't curl from inside the worker** — bash handles upload via
-  `lc_row_create` + `lc_blob_upload`. Same rule as `agentic-hive`.
+  `hc_row_create` + `hc_blob_upload`. Same rule as `agentic-hive`.
 
 ## Rate limit
 
@@ -101,15 +101,15 @@ update orchestrator's `contains` skip-check.
 ## Idempotency
 
 Re-running `run.sh` after partial completion picks up where it left
-off — already-uploaded titles are skipped via `lc_row_list`.
+off — already-uploaded titles are skipped via `hc_row_list`.
 
 ## Composition
 
-Sources `lc_api.sh` from `developing/project-management` (the bundled thin
-HomunCast HTTP wrapper). Project `.env` provides `SKILLS_DIR`, `LC_API`,
-`LC_USER`, `LC_PASS`, and table/column IDs. The bot logs in and derives
-`LC_AUTH_HEADER` at runtime. The bot itself contains no
-HomunCast-specific code beyond the `lc_*` function calls.
+Sources `hc_api.sh` from `developing/project-management` (the bundled thin
+HomunCast HTTP wrapper). Project `.env` provides `SKILLS_DIR`, `HC_API`,
+`HC_USER`, `HC_PASS`, and table/column IDs. The bot logs in and derives
+`HC_AUTH_HEADER` at runtime. The bot itself contains no
+HomunCast-specific code beyond the `hc_*` function calls.
 
 ## When to use this skill
 
@@ -130,6 +130,6 @@ seo-system project — pilot Claude reads `CLAUDE.md`, runs
 [example-scripts/audiences.csv](example-scripts/audiences.csv) [promotions.csv](example-scripts/promotions.csv) [products.csv](example-scripts/products.csv)
 
 Copy these into `<project>/seo-bot/`, replace CSVs with your real
-sources, ensure `<project>/.env` defines `LC_API`,
-`LC_USER`, `LC_PASS`, `ARTICLES_TABLE_ID`, `TITLE_COLUMN_ID`, and
+sources, ensure `<project>/.env` defines `HC_API`,
+`HC_USER`, `HC_PASS`, `ARTICLES_TABLE_ID`, `TITLE_COLUMN_ID`, and
 `SKILLS_DIR`. Then `bash seo-bot/run.sh`.

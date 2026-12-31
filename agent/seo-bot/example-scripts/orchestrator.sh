@@ -15,12 +15,12 @@ if [ -f "${ENV_FILE}" ]; then
 fi
 : "${SKILLS_DIR:?SKILLS_DIR must be set in .env}"
 # shellcheck disable=SC1091
-source "${SKILLS_DIR}/developing/project-management/lc_api.sh"
+source "${SKILLS_DIR}/developing/project-management/hc_api.sh"
 LOG="${SEO_DIR}/.tmp/seo-bot.log"
 mkdir -p "${SEO_DIR}/.tmp"
 : > "$LOG"
-LC_USER="${LC_USER:-}"
-LC_PASS="${LC_PASS:-}"
+HC_USER="${HC_USER:-}"
+HC_PASS="${HC_PASS:-}"
 
 log() { echo "$(date '+%H:%M:%S') [ORCH] $*" | tee -a "$LOG"; }
 
@@ -50,21 +50,21 @@ log "full cross product = $EXPECTED combinations"
 : "${ARTICLES_TABLE_ID:?ARTICLES_TABLE_ID must be set in .env}"
 : "${TITLE_COLUMN_ID:?TITLE_COLUMN_ID must be set in .env}"
 
-if [ -z "${LC_AUTH_HEADER:-}" ] && [ -n "${LC_USER}" ]; then
-    LC_TOKEN=""
-    if [ -n "${LC_PASS}" ]; then
-        LC_TOKEN=$(curl -s -X POST "${LC_API}/login/password" \
+if [ -z "${HC_AUTH_HEADER:-}" ] && [ -n "${HC_USER}" ]; then
+    HC_TOKEN=""
+    if [ -n "${HC_PASS}" ]; then
+        HC_TOKEN=$(curl -s -X POST "${HC_API}/login/password" \
             -H "Content-Type: application/json" \
-            -d "{\"user_name\":\"${LC_USER}\",\"password\":\"${LC_PASS}\"}" \
+            -d "{\"user_name\":\"${HC_USER}\",\"password\":\"${HC_PASS}\"}" \
             | python3 -c "import sys,json; print(json.load(sys.stdin).get('access_token',''))" 2>/dev/null || echo "")
     fi
-    [ -n "${LC_TOKEN}" ] || LC_TOKEN="${LC_USER}"
-    export LC_AUTH_HEADER="Authorization: Bearer ${LC_TOKEN}"
+    [ -n "${HC_TOKEN}" ] || HC_TOKEN="${HC_USER}"
+    export HC_AUTH_HEADER="Authorization: Bearer ${HC_TOKEN}"
 fi
 
 # Build skip-set from existing articles
 mapfile -t EXISTING < <(
-    lc_row_list "$ARTICLES_TABLE_ID" 2>/dev/null \
+    hc_row_list "$ARTICLES_TABLE_ID" 2>/dev/null \
       | python3 -c "
 import json, sys
 rows = json.load(sys.stdin)

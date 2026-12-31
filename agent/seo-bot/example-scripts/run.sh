@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# seo-bot/run.sh — Entry point. Sources config + lc_api, then runs
+# seo-bot/run.sh — Entry point. Sources config + hc_api, then runs
 # the orchestrator to loop TA × promotion × product cross product.
 set -euo pipefail
 

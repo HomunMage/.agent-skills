@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# pm_tool.sh — PM domain helpers built on lc_api.sh.
+# pm_tool.sh — PM domain helpers built on hc_api.sh.
 #
-# Composition:   .env + lc_api.sh + pm_*  (this file)
+# Composition:   .env + hc_api.sh + pm_*  (this file)
 # Source order in your script:
-#   set -a; source <project>/.env; set +a     # exports LC_API, PM_USER, PM_PASS, …
+#   set -a; source <project>/.env; set +a     # exports HC_API, PM_USER, PM_PASS, …
 #   source <skills>/developing/project-management/pm_tool.sh
 #
-# pm_tool.sh sources its bundled lc_api.sh automatically if the caller has not
+# pm_tool.sh sources its bundled hc_api.sh automatically if the caller has not
 # already sourced it.
 #
 # Required env (set by your .env):
-#   LC_API           e.g. http://localhost:13491/api/v1
+#   HC_API           e.g. http://localhost:13491/api/v1
 #   PM_USER          e.g. claude         (used for password-mode login)
 #   WORKSPACE_ID     pm table's workspace UUID
 #   TABLE_ID         the PM table's numeric table_id (create it with table_name first)
@@ -28,16 +28,16 @@ if [ -f "${PM_ENV_FILE}" ]; then
     set +a
 fi
 
-# ── Locate bundled lc_api.sh and source it if not already ────────────────
+# ── Locate bundled hc_api.sh and source it if not already ────────────────
 _PM_TOOL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if ! declare -F lc_status >/dev/null; then
+if ! declare -F hc_status >/dev/null; then
     # shellcheck disable=SC1091
-    source "${_PM_TOOL_DIR}/lc_api.sh"
+    source "${_PM_TOOL_DIR}/hc_api.sh"
 fi
 
 # ── Defaults ─────────────────────────────────────────────────────────────
-PM_USER="${PM_USER:-${LC_USER:-claude}}"
-PM_PASS="${PM_PASS:-${LC_PASS:-}}"
+PM_USER="${PM_USER:-${HC_USER:-claude}}"
+PM_PASS="${PM_PASS:-${HC_PASS:-}}"
 TABLE_ID="${TABLE_ID:-pm}"
 PROJECT_DIR="${PROJECT_DIR:-$PWD}"
 PM_CACHE_DIR="${PROJECT_DIR}/.tmp/agentic-hive"
@@ -57,16 +57,16 @@ mkdir -p "${PM_CACHE_DIR}"
 # written 2026-11-03, refused by the server with "Token expired" every time).
 _pm_token_valid() {
     local code
-    code=$(curl -s -o /dev/null -w '%{http_code}' "${LC_API}/workspaces" \
+    code=$(curl -s -o /dev/null -w '%{http_code}' "${HC_API}/workspaces" \
         -H "Authorization: Bearer $1" 2>/dev/null)
     [ "${code}" = "200" ]
 }
 
-# pm_login → ensures LC_AUTH_HEADER is set through password login.
+# pm_login → ensures HC_AUTH_HEADER is set through password login.
 # A PM user name is never a bearer token. An empty PM_PASS is still sent to
 # /login/password for accounts without a configured password.
 pm_login() {
-    if [ -n "${LC_AUTH_HEADER:-}" ]; then return 0; fi
+    if [ -n "${HC_AUTH_HEADER:-}" ]; then return 0; fi
     local token=""
     if [ -f "${TOKEN_CACHE}" ]; then
         token=$(cat "${TOKEN_CACHE}")
@@ -75,7 +75,7 @@ pm_login() {
         token=""
     fi
     if [ -z "${token}" ]; then
-        token=$(lc_login_password "${PM_USER}" "${PM_PASS}") || {
+        token=$(hc_login_password "${PM_USER}" "${PM_PASS}") || {
             echo "pm: password login failed for ${PM_USER}" >&2
             return 1
         }
@@ -85,7 +85,7 @@ pm_login() {
         }
         printf '%s' "${token}" > "${TOKEN_CACHE}"
     fi
-    export LC_AUTH_HEADER="Authorization: Bearer ${token}"
+    export HC_AUTH_HEADER="Authorization: Bearer ${token}"
 }
 
 # ── Column cache ─────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ pm_login() {
 # v40: per-aspect GET /columns is gone — read from GET /tables/{tid}.
 pm_cache_cols() {
     pm_login
-    lc_table_get "${TABLE_ID}" \
+    hc_table_get "${TABLE_ID}" \
         | python3 -c '
 import sys, json
 t = json.load(sys.stdin)
@@ -115,7 +115,7 @@ pm_col() {
 # longer exist.
 pm_doc_col() {
     pm_login || return
-    lc_table_get "${TABLE_ID}" | python3 "${_PM_TOOL_DIR}/pm_doc_column.py"
+    hc_table_get "${TABLE_ID}" | python3 "${_PM_TOOL_DIR}/pm_doc_column.py"
 }
 
 # pm_row_type ROW_ID → ticket Type value (epic, story, task, or bug).
@@ -123,7 +123,7 @@ pm_row_type() {
     local rid="$1" type_col
     pm_login
     type_col=$(pm_col Type)
-    lc_row_get "${TABLE_ID}" "${rid}" \
+    hc_row_get "${TABLE_ID}" "${rid}" \
         | python3 -c "import sys,json; print(json.load(sys.stdin)['row_data'].get('${type_col}',''))"
 }
 
@@ -140,7 +140,7 @@ pm_require_story_parent() {
         echo "pm: PM table requires Type and Parent columns" >&2
         return 1
     }
-    issue_json=$(lc_row_get "${TABLE_ID}" "${issue_id}") || return 1
+    issue_json=$(hc_row_get "${TABLE_ID}" "${issue_id}") || return 1
     issue_type=$(printf '%s' "${issue_json}" \
         | python3 -c "import sys,json; print(json.load(sys.stdin)['row_data'].get('${type_col}',''))")
     case "${issue_type}" in
@@ -169,7 +169,7 @@ pm_read_ticket_doc() {
     pm_login || return
     local doc_column
     doc_column=$(pm_doc_col) || return
-    lc_blob_doc_read "${TABLE_ID}" "$1" "$doc_column"
+    hc_blob_doc_read "${TABLE_ID}" "$1" "$doc_column"
 }
 
 # pm_require_hive_context ISSUE_ROW_ID → verifies issue + parent story docs,
@@ -242,7 +242,7 @@ pm_set_status() {
         echo "pm_set_status: no Status column in ${TABLE_ID}" >&2
         return 1
     fi
-    lc_row_patch "${TABLE_ID}" "${rid}" \
+    hc_row_patch "${TABLE_ID}" "${rid}" \
         "{\"row_data\": {\"${sid}\": \"${status}\"}}" >/dev/null
 }
 
@@ -292,7 +292,7 @@ parent = '${parent}'
 if parent:
     rd['${PRN}'] = parent
 print(json.dumps({'row_data': rd}))")
-    lc_row_create "${TABLE_ID}" "${row_data}"
+    hc_row_create "${TABLE_ID}" "${row_data}"
 }
 
 # pm_get_todo_tasks → echoes "row_id|title" lines.
@@ -302,7 +302,7 @@ pm_get_todo_tasks() {
     local TY;  TY=$(pm_col Type)
     local TI;  TI=$(pm_col Title)
     local filter; filter=$(printf '{"%s":"todo"}' "${SID}")
-    lc_row_list "${TABLE_ID}" "" "${filter}" \
+    hc_row_list "${TABLE_ID}" "" "${filter}" \
         | python3 -c "
 import sys, json
 rows = json.load(sys.stdin)
@@ -320,7 +320,7 @@ pm_write_doc()  {
     pm_login || return
     local doc_column
     doc_column=$(pm_doc_col) || return
-    printf '%s' "$2" | lc_blob_doc_write "${TABLE_ID}" "$1" "$doc_column"
+    printf '%s' "$2" | hc_blob_doc_write "${TABLE_ID}" "$1" "$doc_column"
 }
 pm_append_doc() {
     # pm_append_doc RN MESSAGE — appends a timestamped line.
@@ -328,7 +328,7 @@ pm_append_doc() {
     local rn="$1" msg="$2" doc_column
     doc_column=$(pm_doc_col) || return
     local ts; ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-    local cur; cur=$(lc_blob_doc_read "${TABLE_ID}" "${rn}" "$doc_column" 2>/dev/null || echo "")
+    local cur; cur=$(hc_blob_doc_read "${TABLE_ID}" "${rn}" "$doc_column" 2>/dev/null || echo "")
     printf '%s\n- %s %s' "${cur}" "${ts}" "${msg}" \
-        | lc_blob_doc_write "${TABLE_ID}" "${rn}" "$doc_column"
+        | hc_blob_doc_write "${TABLE_ID}" "${rn}" "$doc_column"
 }

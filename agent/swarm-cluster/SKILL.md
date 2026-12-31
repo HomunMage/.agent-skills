@@ -1,7 +1,7 @@
 ---
 name: agent/swarm-cluster
 description: Persistent cluster that delegates goal-scoped swarms to agentic hives; use for multi-initiative autonomous delivery and recovery
-version: 0.6.6
+version: 0.7.0
 ---
 
 # swarm-cluster
@@ -107,6 +107,6 @@ the swarm tmux session.
 ```
 agent/swarm-cluster (cluster)
       └── agentic-hive (queen + bees)
-            └── developing/project-management (pm_tool.sh + lc_api.sh)
+            └── developing/project-management (pm_tool.sh + hc_api.sh)
             └── developing/programming (test/format/lint)
 ```

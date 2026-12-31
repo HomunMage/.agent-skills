@@ -15,28 +15,28 @@ if [ -f "${ENV_FILE}" ]; then
 fi
 : "${SKILLS_DIR:?SKILLS_DIR must be set in .env}"
 # shellcheck disable=SC1091
-source "${SKILLS_DIR}/developing/project-management/lc_api.sh"
+source "${SKILLS_DIR}/developing/project-management/hc_api.sh"
 
 A_TITLE="${1:?a_title required}";  A_DESC="${2:?a_desc required}"
 B_TITLE="${3:?b_title required}";  B_DESC="${4:?b_desc required}"
 C_TITLE="${5:?c_title required}";  C_DESC="${6:?c_desc required}"
-LC_USER="${LC_USER:-}"
-LC_PASS="${LC_PASS:-}"
+HC_USER="${HC_USER:-}"
+HC_PASS="${HC_PASS:-}"
 
 : "${ARTICLES_TABLE_ID:?ARTICLES_TABLE_ID must be set in .env}"
 : "${TITLE_COLUMN_ID:?TITLE_COLUMN_ID must be set in .env}"
 : "${ARTICLE_BLOB_COLUMN_ID:?ARTICLE_BLOB_COLUMN_ID must be set in .env}"
 
-if [ -z "${LC_AUTH_HEADER:-}" ] && [ -n "${LC_USER}" ]; then
-    LC_TOKEN=""
-    if [ -n "${LC_PASS}" ]; then
-        LC_TOKEN=$(curl -s -X POST "${LC_API}/login/password" \
+if [ -z "${HC_AUTH_HEADER:-}" ] && [ -n "${HC_USER}" ]; then
+    HC_TOKEN=""
+    if [ -n "${HC_PASS}" ]; then
+        HC_TOKEN=$(curl -s -X POST "${HC_API}/login/password" \
             -H "Content-Type: application/json" \
-            -d "{\"user_name\":\"${LC_USER}\",\"password\":\"${LC_PASS}\"}" \
+            -d "{\"user_name\":\"${HC_USER}\",\"password\":\"${HC_PASS}\"}" \
             | python3 -c "import sys,json; print(json.load(sys.stdin).get('access_token',''))" 2>/dev/null || echo "")
     fi
-    [ -n "${LC_TOKEN}" ] || LC_TOKEN="${LC_USER}"
-    export LC_AUTH_HEADER="Authorization: Bearer ${LC_TOKEN}"
+    [ -n "${HC_TOKEN}" ] || HC_TOKEN="${HC_USER}"
+    export HC_AUTH_HEADER="Authorization: Bearer ${HC_TOKEN}"
 fi
 
 ARTICLE_TITLE="${A_TITLE}-${B_TITLE}-${C_TITLE}"
@@ -86,16 +86,16 @@ fi
 LEN=$(wc -c < "$ARTICLE_FILE")
 log "article written, ${LEN} bytes"
 
-ROW_ID=$(lc_row_create "$ARTICLES_TABLE_ID" \
+ROW_ID=$(hc_row_create "$ARTICLES_TABLE_ID" \
     "$(printf '{"row_data":{"%s":"%s"}}' "$TITLE_COLUMN_ID" "$ARTICLE_TITLE")")
 if [ -z "$ROW_ID" ]; then
-    log "FAIL: lc_row_create returned empty row_id"
+    log "FAIL: hc_row_create returned empty row_id"
     exit 1
 fi
 log "row created, row_id=$ROW_ID"
 
-if ! lc_blob_upload "$ARTICLES_TABLE_ID" "$ROW_ID" "$ARTICLE_BLOB_COLUMN_ID" "$ARTICLE_FILE"; then
-    log "FAIL: lc_blob_upload"
+if ! hc_blob_upload "$ARTICLES_TABLE_ID" "$ROW_ID" "$ARTICLE_BLOB_COLUMN_ID" "$ARTICLE_FILE"; then
+    log "FAIL: hc_blob_upload"
     exit 1
 fi
 log "uploaded OK"

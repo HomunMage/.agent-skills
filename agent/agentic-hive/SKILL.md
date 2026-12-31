@@ -2,7 +2,7 @@
 name: agent/agentic-hive
 description: Start the autonomous multi-agent dev loop — a queen + bees in tmux solving tickets from HomunCast PM
 argument-hint: plan | running | status
-version: 0.41.2
+version: 0.42.0
 ---
 
 # agentic-hive — Autonomous Dev Loop
@@ -359,7 +359,7 @@ the conversation and prove the first scheduled report arrives.
 ## Key Dependencies
 
 - `Skill(developing/project-management)` — provides `pm_tool.sh` and its
-  bundled `lc_api.sh` HTTP wrapper. Queen, bee, and story gate all use its
+  bundled `hc_api.sh` HTTP wrapper. Queen, bee, and story gate all use its
   `pm_doc_column.py` resolver; keep `SKILLS_DIR` pointing to the populated skill
   root, including when runners are copied into `.tmp/agentic-hive/`.
 - `Skill(developing/programming)` — test/format/lint workflow.
@@ -372,7 +372,7 @@ and the hive's local scripts source it + the skill's `pm_tool.sh`:
 
 ```bash
 # .tmp/agentic-hive/.env — per-project values only
-LC_API=http://localhost:13491/api/v1
+HC_API=http://localhost:13491/api/v1
 PM_USER=lattice
 PM_PASS=
 TABLE_ID=pm
@@ -387,7 +387,7 @@ set -a
 source "${SCRIPT_DIR}/.env"
 set +a
 source "${SKILLS_DIR}/developing/project-management/pm_tool.sh"
-# pm_*, lc_* are now available
+# pm_*, hc_* are now available
 ```
 
 ## Example Scripts

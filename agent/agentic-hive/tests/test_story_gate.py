@@ -267,7 +267,7 @@ class IntegrationTests(unittest.TestCase):
             thread.join()
 
     def cli(self, action, api, verify="test -f feature && test -f main-only"):
-        env = dict(os.environ, LC_AUTH_HEADER="Authorization: Bearer fixture-jwt",
+        env = dict(os.environ, HC_AUTH_HEADER="Authorization: Bearer fixture-jwt",
                    HIVE_STORY_VERIFY_CMD=verify)
         return subprocess.run(["python3", str(SCRIPT), action, str(self.root), "--api", api,
                                "--table", "pm", "--story", "1"], env=env, capture_output=True, text=True)
@@ -298,9 +298,9 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotEqual(self.g("rev-parse", "main"), self.before)
 
     def queen(self, api, verify):
-        env = dict(os.environ, LC_API=api, TABLE_ID="pm",
+        env = dict(os.environ, HC_API=api, TABLE_ID="pm",
                    SKILLS_DIR=str(SCRIPT.parents[3]),
-                   LC_AUTH_HEADER="Authorization: Bearer fixture-jwt",
+                   HC_AUTH_HEADER="Authorization: Bearer fixture-jwt",
                    HIVE_STORY_VERIFY_CMD=verify, HIVE_VERIFY_CMD="")
         return subprocess.run(["bash", str(SCRIPT.parent / "queen.sh"), str(self.root), "1", "7"],
                               env=env, capture_output=True, text=True, timeout=20)

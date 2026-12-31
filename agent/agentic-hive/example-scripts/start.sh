@@ -26,7 +26,7 @@ fi
 SESSION="$(basename "$PROJECT_DIR")"
 
 # Validate HomunCast PM is running
-if ! curl -s "${LC_API%/api/v1}/status" 2>/dev/null | grep -q '"ok"'; then
+if ! curl -s "${HC_API%/api/v1}/status" 2>/dev/null | grep -q '"ok"'; then
   echo "ERROR: HomunCast PM is not running."
   echo "Start it: cd <HomunCast-repo> && docker compose up -d backend frontend"
   echo "Or clone: git clone https://github.com/HomunMage/HomunCast.git"

@@ -121,7 +121,7 @@ if [ -z "$ROW_ID" ]; then
 fi
 
 # ─── Phase 2: Rule-based PM context gate (before any worktree mutation) ────
-# pm_tool.sh uses lc_api.sh's curl wrapper. It rejects an orphan issue, a
+# pm_tool.sh uses hc_api.sh's curl wrapper. It rejects an orphan issue, a
 # non-story parent, or a ticket/story document missing the required design
 # evidence. No LLM sees or compensates for an invalid ticket.
 if ! PARENT_RN=$(pm_require_hive_context "${ROW_ID}"); then

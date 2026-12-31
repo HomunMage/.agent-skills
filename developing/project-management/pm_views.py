@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Seed a PM table and manage views, the way the web client does.
+"""Manage a table's views, the way the web client does.
 
-HomunCast has no view or template routes. A template is a table created with
-its columns; a view is a row of the workspace's `_config` table:
+HomunCast has no view routes. A view is a row of the workspace's `_config`
+table (tables, `_config` included, are created by the web frontend, not here):
 
     type 'view'         data {table_id, name, type, config}   row_id is the view_id
     type 'view_orders'  data {table_id, order, default_view, view_config}
 
-Reads LC_API and LC_AUTH_HEADER like lc_api.sh, which wraps every command here.
+Reads HC_API and HC_AUTH_HEADER like hc_api.sh, which wraps every command here.
 """
 
 from __future__ import annotations
@@ -20,9 +20,9 @@ import urllib.request
 
 
 def call(method: str, path: str, body: object = None) -> object:
-    name, value = os.environ["LC_AUTH_HEADER"].split(":", 1)
+    name, value = os.environ["HC_AUTH_HEADER"].split(":", 1)
     request = urllib.request.Request(
-        os.environ["LC_API"] + path,
+        os.environ["HC_API"] + path,
         method=method,
         data=None if body is None else json.dumps(body).encode(),
         headers={name: value.strip(), "Content-Type": "application/json"},
@@ -30,26 +30,6 @@ def call(method: str, path: str, body: object = None) -> object:
     with urllib.request.urlopen(request, timeout=30) as response:
         text = response.read()
     return json.loads(text) if text else None
-
-
-def choices(name: str, values: str) -> dict:
-    return {"name": name, "type": "text",
-            "options": {"display": "select", "choices": [{"value": v} for v in values.split()]}}
-
-
-PM_COLUMNS = [
-    {"name": "Title", "type": "text"},
-    {"name": "Description", "type": "blob", "options": {"kind": "text"}},
-    choices("Type", "epic story task bug"),
-    choices("Status", "todo in_progress testing debugging review done merged"),
-    choices("Priority", "critical high medium low"),
-    {"name": "Assignee", "type": "text"},
-    {"name": "Start Date", "type": "int", "options": {"display": "date"}},
-    {"name": "Due Date", "type": "int", "options": {"display": "date"}},
-    {"name": "Estimate", "type": "int"},
-    {"name": "Tags", "type": "strings"},
-    {"name": "Parent", "type": "text"},
-]
 
 
 class Config:
@@ -60,9 +40,9 @@ class Config:
         workspace = call("GET", f"/tables/{table_id}")["workspace_id"]
         found = [t for t in call("GET", "/tables")
                  if t["workspace_id"] == workspace and t["table_name"] == "_config"]
-        table = found[0] if found else call("POST", "/tables", {
-            "table_name": "_config", "workspace_id": workspace,
-            "columns": [{"name": "type", "type": "text"}, {"name": "data", "type": "text"}]})
+        if not found:
+            sys.exit("no `_config` table: open the table once in the web frontend, which creates it")
+        table = found[0]
         self.rows = f"/tables/{table['table_id']}/rows"
         self.id = table["table_id"]
         self.col = {c["name"]: c["column_id"] for c in table["columns"]}
@@ -88,24 +68,7 @@ class Config:
                 for row_id, kind, data in self.entries() if kind == "view"]
 
 
-def create_table(name: str, workspace_id: str, kind: str = "pm") -> dict:
-    if kind != "pm":
-        sys.exit(f"unknown template {kind!r}: this skill seeds only 'pm'")
-    table = call("POST", "/tables", {"table_name": name, "workspace_id": workspace_id, "columns": PM_COLUMNS})
-    col = {c["name"]: c["column_id"] for c in table["columns"]}
-    config = Config(table["table_id"])
-    board = config.write(None, "view", {"name": "Sprint Board", "type": "kanban", "config": {
-        "group_by": col["Status"], "card_fields": [col["Title"], col["Priority"], col["Assignee"]]}})
-    roadmap = config.write(None, "view", {"name": "Roadmap", "type": "timeline", "config": {
-        "start_col": col["Start Date"], "end_col": col["Due Date"],
-        "color_by": col["Status"], "group_by": col["Type"]}})
-    config.write(None, "view_orders", {"order": [board, roadmap], "default_view": board, "view_config": {}})
-    return table
-
-
 def main(command: str, *args: str) -> object:
-    if command == "create-table":
-        return create_table(*args)
     config = Config(int(args[0]))
     if command == "view-list":
         return config.views()

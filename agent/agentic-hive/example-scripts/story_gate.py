@@ -103,7 +103,7 @@ class PM:
     def __init__(self, api, table):
         self.api = api.rstrip("/")
         self.table = "/tables/" + urllib.parse.quote(table, safe="")
-        self.auth = os.environ["LC_AUTH_HEADER"].removeprefix("Authorization: ")
+        self.auth = os.environ["HC_AUTH_HEADER"].removeprefix("Authorization: ")
         schema = self.request(self.table)
         self.columns = {c["name"]: c["column_id"] for c in schema["columns"]}
         skills = Path(os.environ.get("SKILLS_DIR", Path(__file__).resolve().parents[3]))

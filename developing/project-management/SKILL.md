@@ -3,19 +3,19 @@ name: developing/project-management
 description: HomunCast PM integration — ticket status updates, project setup, pre-flight checks. Internal library used by developing/programming, agent/agentic-hive, and developing/onboarding.
 user-invocable: false
 allowed-tools: Bash, Read
-version: 0.15.2
+version: 0.16.0
 ---
 
 # HomunCast Project Management
 
-> `pm_tool.sh` is the PM domain layer over the bundled `lc_api.sh` HTTP
+> `pm_tool.sh` is the PM domain layer over the bundled `hc_api.sh` HTTP
 > wrapper. The PM-specific helpers
 > (`pm_login`, `pm_cache_cols`, `pm_set_status`, `pm_create_ticket`,
 > `pm_get_todo_tasks`, `pm_*_doc`) compose both layers for consumers:
 >
 > ```bash
-> set -a; source <project>/.env; set +a   # exports LC_API, PM_USER, TABLE_ID, …
-> source <skills>/developing/project-management/pm_tool.sh   # auto-sources bundled lc_api.sh
+> set -a; source <project>/.env; set +a   # exports HC_API, PM_USER, TABLE_ID, …
+> source <skills>/developing/project-management/pm_tool.sh   # auto-sources bundled hc_api.sh
 > pm_login; pm_get_todo_tasks
 > ```
 
@@ -23,9 +23,9 @@ version: 0.15.2
 Internal skill providing PM operations. Other skills compose via `Skill(developing/project-management)`.
 
 For a non-PM consumer that only needs HomunCast HTTP routes, source this
-skill's bundled `lc_api.sh`. Do not depend on a separate homun-cast skill.
+skill's bundled `hc_api.sh`. Do not depend on a separate homun-cast skill.
 
-The project `.env` is the source of connection settings. `LC_API` is the API
+The project `.env` is the source of connection settings. `HC_API` is the API
 base (for example `http://localhost:13491/api/v1` or a deployed `/api/v1` URL);
 never hard-code a host, token, or user in a reusable workflow.
 
@@ -51,10 +51,10 @@ The PM user must already exist. Never fabricate `Authorization: Bearer
 
 ## Every `pm_*` entry point calls `pm_login` itself
 
-`pm_login` is what sets `LC_AUTH_HEADER`; the `lc_*` layer only reads it. Each
+`pm_login` is what sets `HC_AUTH_HEADER`; the `hc_*` layer only reads it. Each
 `pm_*` function calls `pm_login` on entry rather than assuming a caller did.
 
-This matters when writing or overriding a helper: reference `LC_AUTH_HEADER`
+This matters when writing or overriding a helper: reference `HC_AUTH_HEADER`
 without calling `pm_login` first and, under `set -u`, the shell dies on an
 unbound variable. In a hive that surfaces as a bee which logs its first line
 and vanishes, with no error attributable to PM.
@@ -100,14 +100,14 @@ only through the column's own `options`. Set `display` when you create the
 column, not just cell values in the right shape:
 
 ```bash
-lc_column_create "$TABLE_ID" '{"name":"Due","type":"int","options":{"display":"date"}}'
+hc_column_create "$TABLE_ID" '{"name":"Due","type":"int","options":{"display":"date"}}'
 # change it later; options are replaced whole, so send choices etc. again
-lc_table_config "$TABLE_ID" '{"columns":{"<column_id>":{"options":{"display":"datetime"}}}}'
+hc_table_config "$TABLE_ID" '{"columns":{"<column_id>":{"options":{"display":"datetime"}}}}'
 ```
 
 The server does not check `options`: a typo such as `"dispaly"` also succeeds,
 and the frontend then shows the plain storage type. Copy the names from the
-table above, then read the column back (`lc_table_get`) to confirm them.
+table above, then read the column back (`hc_table_get`) to confirm them.
 
 ### date and datetime
 
@@ -140,6 +140,27 @@ zone name (`Asia/Taipei`) rather than a fixed `+8`.
   error, so prefer the condition. Needs HomunCast 0.96.0.
 - **No hidden limits**: row lists return everything unless you pass a limit.
 
+## Creating tables: click in the web frontend with Playwright
+
+**Never create a table through the API.** Start Playwright and click, for blank
+and template tables alike:
+
+1. Log in and open `<web-origin>/<workspace_id>`
+2. Create the table:
+   - **Blank:** fill `create-table-name-input`, click `create-table-submit`
+   - **PM / CRM / Workflow:** click **From Template**
+     (`create-table-from-template-btn`), fill that template's name field and
+     click its **Create** (PM: `pm-template-name-input`, `pm-template-submit`)
+3. A template opens the new table's page by itself. A blank table stays on the
+   workspace page: click its name to open it. Opening a table creates the
+   workspace's `_config` table, which holds the views
+4. Read the new `table_id` with `hc_table_list` (match `workspace_id` and
+   `table_name`)
+
+The names above are `data-testid` values. Templates exist only in the frontend,
+so a table built by a script drifts from them (missing option colors, old column
+types). If Playwright cannot run, ask the user to create the table.
+
 ## Current Data Contract
 
 Rows use **`row_id`** (BIGINT, auto-increment per table). This was
@@ -169,13 +190,13 @@ a column with `type=blob, options.kind=text`. The PM template has one,
 `Description`; older tables named it `Doc`, which wins if present. Otherwise it
 must be the sole text blob: multiple candidates fail rather than guess. Old
 `kind=doc` is not supported after V63. Resolve against current schema, not an
-old `_doc_col` cache. `lc_blob_upload` accepts an optional fifth MIME-type
+old `_doc_col` cache. `hc_blob_upload` accepts an optional fifth MIME-type
 argument; Markdown writes delegate to it with `text/markdown`.
 
 ## Ensure Running
 
 ```bash
-lc_status
+hc_status
 ```
 
 If not running → tell user to `docker compose up -d`. **Do NOT fallback to file-based tracking.**
@@ -190,13 +211,13 @@ See [setup.md](setup.md). Summary:
 4. `POST /api/v1/workspaces` (creates workspace with UUID `workspace_id`)
 5. Ask user for team member identifiers
 6. `POST /api/v1/workspaces/{ws_uuid}/members` with `{"user_name": "<id>", "role": "member"}`
-7. `lc_table_create_from_template` (creates the table with its columns, then its views)
+7. Create the PM table by clicking in the web frontend with Playwright (see Creating tables above)
 8. Report board URL
 
 ## Workspace Membership
 
 Only workspace owners can rename a workspace or manage members. The PM
-workspace UUID belongs in `.env` as `WORKSPACE_ID`; use `lc_workspace_*`
+workspace UUID belongs in `.env` as `WORKSPACE_ID`; use `hc_workspace_*`
 helpers rather than treating a workspace name as its identity.
 
 ## Query and Mutate Tickets

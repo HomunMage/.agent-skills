@@ -39,8 +39,8 @@ class BlobHelperTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.env = dict(os.environ, PROJECT_DIR=str(self.root), SKILLS_DIR=str(SKILLS),
-                        LC_API="http://unused.invalid/api/v1", TABLE_ID="pm",
-                        LC_AUTH_HEADER="Authorization: Bearer fixture-jwt", PM_ENV_FILE="/dev/null")
+                        HC_API="http://unused.invalid/api/v1", TABLE_ID="pm",
+                        HC_AUTH_HEADER="Authorization: Bearer fixture-jwt", PM_ENV_FILE="/dev/null")
         self.schema = {"columns": [column("legacy", kind="doc"),
                                    column("notes", "Notes"), column()]}
 
@@ -49,7 +49,7 @@ class BlobHelperTests(unittest.TestCase):
         script = '''
 set -euo pipefail
 source "$SKILLS_DIR/developing/project-management/pm_tool.sh"
-lc_table_get() { printf '%s' "$SCHEMA_JSON"; }
+hc_table_get() { printf '%s' "$SCHEMA_JSON"; }
 curl() { printf '%s\\0' "$@"; return "$MOCK_RC"; }
 ''' + commands
         return subprocess.run(["bash", "-c", script], text=True, capture_output=True,
@@ -100,10 +100,10 @@ curl() { printf '%s\\0' "$@"; return "$MOCK_RC"; }
         for operation in ("pm_read_doc 42", "pm_read_ticket_doc 42", "pm_write_doc 42 body",
                           "pm_append_doc 42 log"):
             result = self.bash('''
-unset LC_AUTH_HEADER
-lc_login_password() { printf fixture-jwt; }
-lc_blob_doc_read() { _lc_check_env; printf existing; }
-lc_blob_doc_write() { _lc_check_env; cat >/dev/null; printf saved; }
+unset HC_AUTH_HEADER
+hc_login_password() { printf fixture-jwt; }
+hc_blob_doc_read() { _hc_check_env; printf existing; }
+hc_blob_doc_write() { _hc_check_env; cat >/dev/null; printf saved; }
 ''' + operation)
             with self.subTest(operation=operation):
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -111,8 +111,8 @@ lc_blob_doc_write() { _lc_check_env; cat >/dev/null; printf saved; }
     def test_append_resolves_once_for_both_read_and_write(self):
         result = self.bash('''
 pm_doc_col() { printf x >> "$PROJECT_DIR/resolutions"; printf doc-id; }
-lc_blob_doc_read() { printf '# Existing'; }
-lc_blob_doc_write() { printf '%s\\n' "$3"; cat; }
+hc_blob_doc_read() { printf '# Existing'; }
+hc_blob_doc_write() { printf '%s\\n' "$3"; cat; }
 pm_append_doc 42 log
 ''')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -124,39 +124,39 @@ pm_append_doc 42 log
         queen = (GATE.parent / "queen.sh").read_text()
         start = queen.index("doc_col() {")
         end = queen.index("\n}", start) + 2
-        result = self.bash('PM_URL=http://unused.invalid; AUTH="$LC_AUTH_HEADER"\n'
+        result = self.bash('PM_URL=http://unused.invalid; AUTH="$HC_AUTH_HEADER"\n'
                            'curl() { printf "%s" "$SCHEMA_JSON"; }\n' + queen[start:end] + "\ndoc_col")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "doc-id")
 
     def test_upload_without_mime_retains_original_request(self):
-        result = self.bash("lc_blob_upload pm 42 doc-id '/fixture/file name.bin'")
+        result = self.bash("hc_blob_upload pm 42 doc-id '/fixture/file name.bin'")
         self.assertEqual(result.returncode, 0, result.stderr)
         args = result.stdout.rstrip("\0").split("\0")
         self.assertEqual(args[args.index("-F") + 1], "file=@/fixture/file name.bin")
         self.assertIn("http://unused.invalid/api/v1/tables/pm/rows/42/blob/doc-id", args)
 
     def test_upload_explicit_mime(self):
-        result = self.bash("lc_blob_upload pm 42 doc-id /fixture/file.md text/markdown")
+        result = self.bash("hc_blob_upload pm 42 doc-id /fixture/file.md text/markdown")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("file=@/fixture/file.md;type=text/markdown\0", result.stdout)
 
     def test_markdown_file_delegates_and_preserves_caller_file(self):
         document = self.root / "caller.md"
         document.write_text("# Keep\n")
-        result = self.bash('lc_blob_doc_write pm 42 doc-id -f "$PROJECT_DIR/caller.md"')
+        result = self.bash('hc_blob_doc_write pm 42 doc-id -f "$PROJECT_DIR/caller.md"')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(f"file=@{document};type=text/markdown\0", result.stdout)
         self.assertEqual(document.read_text(), "# Keep\n")
 
     def test_stdin_markdown_temp_is_local_and_cleaned_up(self):
-        result = self.bash("printf '# Body' | lc_blob_doc_write pm 42 doc-id")
+        result = self.bash("printf '# Body' | hc_blob_doc_write pm 42 doc-id")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(f"file=@{self.root}/.tmp/blob-doc.", result.stdout)
         self.assertFalse(list((self.root / ".tmp").glob("blob-doc.*")))
 
     def test_upload_failure_is_preserved_and_stdin_temp_is_cleaned_up(self):
-        result = self.bash("printf '# Body' | lc_blob_doc_write pm 42 doc-id", rc=22)
+        result = self.bash("printf '# Body' | hc_blob_doc_write pm 42 doc-id", rc=22)
         self.assertEqual(result.returncode, 22)
         self.assertFalse(list((self.root / ".tmp").glob("blob-doc.*")))
 
